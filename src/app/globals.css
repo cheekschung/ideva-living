@@ -1,26 +1,188 @@
 @import "tailwindcss";
 
+/* ============================================================
+   IDEVA LIVING — design tokens
+   "Material drawings": warm mineral palette, editorial serif,
+   technical mono annotations, hairline architectural grid.
+   ============================================================ */
+@theme {
+  --color-ivory: #f4efe7;
+  --color-bone: #e9e1d4;
+  --color-stone: #cfc4b3;
+  --color-ash: #8a847a;
+  --color-graphite: #4a4640;
+  --color-char: #1a1917;
+  --color-ink: #100f0e;
+  --color-terracotta: #b0532e;
+  --color-bronze: #92704a;
+  --color-pool: #2d7d84;
+
+  --font-display: var(--font-serif), "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --ease-arch: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ivory);
+  color: var(--color-char);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-terracotta);
+  color: var(--color-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .wrap {
+    padding-inline: var(--gutter);
+    margin-inline: auto;
+    max-width: 1600px;
+  }
+
+  /* mono annotation label — the "drawing" voice */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+  }
+
+  .hairline-grid {
+    background-image: linear-gradient(to right, color-mix(in oklab, currentColor 9%, transparent) 1px, transparent 1px);
+    background-size: calc((100% - 2 * var(--gutter)) / 6) 100%;
+    background-position: var(--gutter) 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.95rem 1.4rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    transition: background-color 0.4s var(--ease-arch), color 0.4s var(--ease-arch), border-color 0.4s var(--ease-arch);
+  }
+  .btn-solid {
+    background: var(--color-char);
+    color: var(--color-ivory);
+  }
+  .btn-solid:hover {
+    background: var(--color-terracotta);
+  }
+  .btn-light {
+    background: var(--color-ivory);
+    color: var(--color-char);
+  }
+  .btn-light:hover {
+    background: var(--color-terracotta);
+    color: var(--color-ivory);
+  }
+  .btn-line {
+    border: 1px solid currentColor;
+  }
+  .btn-line:hover {
+    background: currentColor;
+  }
+  .btn-line:hover > * {
+    color: var(--color-ivory);
+    mix-blend-mode: difference;
+  }
+
+  .link-u {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s var(--ease-arch);
+  }
+  .link-u:hover {
+    background-size: 100% 1px;
+  }
+
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid color-mix(in oklab, currentColor 30%, transparent);
+    padding: 0.7rem 0;
+    font-size: 1rem;
+    border-radius: 0;
+    transition: border-color 0.3s;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-terracotta);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+/* water caustics for the Tile Studio */
+@keyframes caustic-a {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 240px 160px, -180px 220px; }
+}
+@keyframes ripple {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.8; }
+}
+
+/* Homepage hero entrance — pure CSS so it runs before JavaScript hydrates. */
+@keyframes hero-rise { from { transform: translateY(105%); } }
+@keyframes hero-fade { from { opacity: 0; } }
+@keyframes hero-fade-up { from { opacity: 0; transform: translateY(16px); } }
+
+.hero-line { display: inline-block; animation: hero-rise 900ms var(--ease-out) both; }
+.hero-fade { animation: hero-fade 600ms var(--ease-out) both; }
+.hero-fade-up { animation: hero-fade-up 700ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-line, .hero-fade, .hero-fade-up { animation: hero-fade 300ms ease both; }
+}
+
+/* Reduced motion: keep fades & colour feedback, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, color, background-color, border-color, background-size, outline-color !important;
+  }
+  .caustics { animation: none !important; }
 }
