@@ -2,9 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Arrow } from "./ui";
+import type { FieldTile } from "./tile-field";
+
+const TileField = dynamic(() => import("./tile-field"), { ssr: false });
 
 const scenes = [
   { src: "/img/photo/aqua-pool-top.jpg", kicker: "Water", title: "IDEVA AQUA", caption: "Pool in ID-AQUA002 stone-look porcelain", href: "/collections/aqua" },
@@ -15,7 +20,7 @@ const scenes = [
 
 const words = ["Beyond the", "Surface."];
 
-export function HomeHero({ lede }: { lede: string }) {
+export function HomeHero({ lede, tiles }: { lede: string; tiles: FieldTile[] }) {
   const [i, setI] = useState(0);
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
@@ -31,7 +36,21 @@ export function HomeHero({ lede }: { lede: string }) {
 
   return (
     <section className="hairline-grid relative overflow-hidden bg-ink text-ivory">
-      <div className="wrap grid min-h-[100svh] grid-cols-1 gap-10 pb-10 pt-28 md:pt-32 lg:grid-cols-12 lg:gap-6">
+      {/* 3D tile wall */}
+      <TileField tiles={tiles} className="absolute inset-0" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/55 to-ink/85 lg:bg-gradient-to-r lg:from-ink lg:via-ink/70 lg:to-ink/0"
+      />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />
+      <p
+        aria-hidden
+        className="hero-fade label pointer-events-none absolute right-[var(--gutter)] top-28 hidden items-center gap-2 text-ivory/45 lg:flex"
+        style={{ animationDelay: "1600ms" }}
+      >
+        <span className="h-px w-6 bg-current" /> Move across the surface · click to ripple
+      </p>
+      <div className="wrap relative grid min-h-[100svh] grid-cols-1 gap-10 pb-10 pt-28 md:pt-32 lg:grid-cols-12 lg:gap-6">
         {/* text column */}
         <div className="relative z-10 flex flex-col justify-between lg:col-span-7">
           <p className="hero-fade label flex items-center gap-3 text-ivory/60" style={{ animationDelay: "0ms" }}>
@@ -65,11 +84,15 @@ export function HomeHero({ lede }: { lede: string }) {
           <dl className="hero-fade label mt-14 grid grid-cols-3 gap-4 border-t border-ivory/15 pt-5 text-ivory/50 lg:mt-0" style={{ animationDelay: "650ms" }}>
             <div>
               <dt>Heritage</dt>
-              <dd className="mt-1 text-ivory">20+ yrs · The Three Touch</dd>
+              <dd className="mt-1 text-ivory">
+                <CountUp to={20} />+ yrs · The Three Touch
+              </dd>
             </div>
             <div>
               <dt>Palette</dt>
-              <dd className="mt-1 text-ivory">150+ colour tones</dd>
+              <dd className="mt-1 text-ivory">
+                <CountUp to={150} />+ colour tones
+              </dd>
             </div>
             <div>
               <dt>Service</dt>
@@ -79,8 +102,8 @@ export function HomeHero({ lede }: { lede: string }) {
         </div>
 
         {/* image column */}
-        <motion.div style={{ y: reduce ? 0 : y }} className="relative lg:col-span-5 lg:pt-6">
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-char lg:aspect-auto lg:h-[calc(100%-4rem)]">
+        <motion.div style={{ y: reduce ? 0 : y }} className="relative z-10 lg:col-span-4 lg:col-start-9 lg:flex lg:flex-col lg:justify-end">
+          <div className="relative aspect-[5/4] w-full overflow-hidden bg-char shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] lg:ml-auto lg:aspect-[4/5] lg:w-[72%]">
             <AnimatePresence mode="sync">
               <motion.div
                 key={s.src}
@@ -106,7 +129,7 @@ export function HomeHero({ lede }: { lede: string }) {
               <Arrow className="mb-2 transition-transform duration-500 group-hover:translate-x-1" />
             </Link>
           </div>
-          <div className="mt-3 flex items-center justify-between gap-4">
+          <div className="mt-3 flex items-center justify-between gap-4 lg:ml-auto lg:w-[72%]">
             <p className="label truncate text-ivory/50">{s.caption}</p>
             <div className="flex gap-1.5" role="tablist" aria-label="Hero scenes">
               {scenes.map((sc, k) => (
@@ -126,5 +149,32 @@ export function HomeHero({ lede }: { lede: string }) {
         </motion.div>
       </div>
     </section>
+  );
+}
+
+/** Counts up after the hero stats have faded in; server HTML carries the final number. */
+function CountUp({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const n = { v: 0 };
+    el.textContent = "0";
+    const tween = gsap.to(n, {
+      v: to,
+      duration: 2,
+      delay: 0.7,
+      ease: "power3.out",
+      onUpdate: () => (el.textContent = String(Math.round(n.v))),
+    });
+    return () => {
+      tween.kill();
+      el.textContent = String(to);
+    };
+  }, [to]);
+  return (
+    <span ref={ref} className="tabular-nums">
+      {to}
+    </span>
   );
 }

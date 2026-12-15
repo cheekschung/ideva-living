@@ -6,8 +6,10 @@ import { Manifesto } from "@/components/manifesto";
 import { TileStudio } from "@/components/tile-studio";
 import { ProjectVisual } from "@/components/project-visual";
 import { Reveal } from "@/components/reveal";
-import {Arrow, Dim, Marker } from "@/components/ui";
+import { Arrow, Marker } from "@/components/ui";
 import { CtaBand } from "@/components/cta-band";
+import { MaterialRail } from "@/components/material-rail";
+import { PageFx } from "@/components/scroll-fx";
 import { productsIn, studioSets } from "@/lib/catalog";
 import { solutions } from "@/lib/content";
 import { getContent } from "@/lib/data";
@@ -22,7 +24,7 @@ export default async function Home() {
 
   return (
     <>
-      <HomeHero lede={settings.heroLede} />
+      <HomeHero lede={settings.heroLede} tiles={rail.slice(0, 10).map((p) => ({ src: p.image, collection: p.collection }))} />
 
       {/* § 01 — Manifesto */}
       <section className="wrap grid gap-10 py-24 md:py-36 lg:grid-cols-12">
@@ -51,7 +53,7 @@ export default async function Home() {
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div>
             <Marker n="02">Collections</Marker>
-            <h2 className="display mt-6 text-5xl md:text-7xl">
+            <h2 data-split className="display mt-6 text-5xl md:text-7xl">
               Ways to <em>begin.</em>
             </h2>
           </div>
@@ -72,38 +74,7 @@ export default async function Home() {
       </section>
 
       {/* § 03 — Material rail */}
-      <section className="overflow-hidden bg-bone py-24 md:py-32">
-        <div className="wrap grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Marker n="03">Make the material the hero</Marker>
-            <h2 className="display mt-6 text-5xl md:text-7xl">
-              Read a surface <em>up close.</em>
-            </h2>
-          </div>
-          <p className="max-w-md self-end text-graphite lg:col-span-4 lg:col-start-9">
-            Every swatch here is an actual IDEVA product, shown with its catalogue code. Add any of them to your sample
-            tray — we will send the physical tiles.
-          </p>
-        </div>
-        <ul className="no-scrollbar mt-14 flex snap-x gap-5 overflow-x-auto px-[var(--gutter)] pb-4">
-          {rail.map((p, i) => (
-            <li key={p.code} className="w-[62vw] shrink-0 snap-start sm:w-[34vw] lg:w-[22vw]">
-              <Reveal delay={Math.min(i, 5) * 0.06}>
-                <figure className="group">
-                  <div className="relative aspect-[3/4] overflow-hidden bg-stone">
-                    <Image src={p.image} alt={`${p.code} — ${p.series}`} fill sizes="(min-width:1024px) 22vw, 60vw" className="object-cover transition-transform duration-[1.6s] ease-[var(--ease-arch)] group-hover:scale-110" />
-                  </div>
-                  <Dim className="mt-3">{p.size ?? p.thickness ?? p.material}</Dim>
-                  <figcaption className="mt-2 flex items-baseline justify-between">
-                    <span className="display text-2xl">{p.code}</span>
-                    <span className="label text-ash">{p.series}</span>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <MaterialRail items={rail.map((p) => ({ code: p.code, image: p.image, series: p.series, dim: p.size ?? p.thickness ?? p.material }))} />
 
       {/* § 04 — Tile Studio teaser */}
       <section className="bg-ink pt-24 text-ivory md:pt-32">
@@ -112,7 +83,7 @@ export default async function Home() {
             <Marker n="04" className="text-ivory/60">
               Tile Studio
             </Marker>
-            <h2 className="display mt-6 text-5xl md:text-7xl">
+            <h2 data-split className="display mt-6 text-5xl md:text-7xl">
               See it under <em className="text-stone">water</em> first.
             </h2>
           </div>
@@ -136,8 +107,10 @@ export default async function Home() {
           {solutions.map((s, i) => (
             <Reveal key={s.slug} delay={i * 0.08} className={i % 2 ? "lg:mt-24" : ""}>
               <Link href={`/applications/${s.slug}`} className="group block">
-                <div className="relative aspect-[3/4] overflow-hidden bg-bone">
-                  <Image src={s.hero} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition-transform duration-[1.6s] ease-[var(--ease-arch)] group-hover:scale-105" />
+                <div data-clip className="relative aspect-[3/4] overflow-hidden bg-bone">
+                  <div data-clip-inner className="absolute inset-0">
+                    <Image src={s.hero} alt="" fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition-transform duration-[1.6s] ease-[var(--ease-arch)] group-hover:scale-105" />
+                  </div>
                   <span className="label absolute left-4 top-4 bg-ivory/90 px-2 py-1">{s.kicker}</span>
                 </div>
                 <h3 className="display mt-4 text-3xl">{s.title.replace(" Solutions", "")}</h3>
@@ -156,7 +129,7 @@ export default async function Home() {
               <Marker n="06" className="text-ivory/60">
                 Selected projects
               </Marker>
-              <h2 className="display mt-6 text-5xl md:text-7xl">
+              <h2 data-split className="display mt-6 text-5xl md:text-7xl">
                 Palaces, temples, <em className="text-stone">resorts.</em>
               </h2>
             </div>
@@ -173,7 +146,11 @@ export default async function Home() {
                 className={["md:col-span-4", "md:col-span-2 md:mt-40", "md:col-span-2", "md:col-span-2 md:mt-20", "md:col-span-2"][i]}
               >
                 <Link href={`/projects/${p.slug}`} className="group block">
-                  <ProjectVisual variant={p.visual} cover={p.cover} className={`${i === 0 ? "aspect-[16/10]" : "aspect-[4/5]"} transition-opacity duration-500 group-hover:opacity-80`} />
+                  <div data-clip className="overflow-hidden">
+                    <div data-clip-inner>
+                      <ProjectVisual variant={p.visual} cover={p.cover} className={`${i === 0 ? "aspect-[16/10]" : "aspect-[4/5]"} transition-opacity duration-500 group-hover:opacity-80`} />
+                    </div>
+                  </div>
                   <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-ivory/15 pt-3">
                     <h3 className="display text-2xl md:text-3xl">{p.name}</h3>
                     <span className="label shrink-0 text-ivory/50">{p.sector}</span>
@@ -193,7 +170,7 @@ export default async function Home() {
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Marker n="07">How we work</Marker>
-            <h2 className="display mt-6 text-5xl md:text-6xl">
+            <h2 data-split className="display mt-6 text-5xl md:text-6xl">
               From drawing <em>to grout line.</em>
             </h2>
           </div>
@@ -205,7 +182,8 @@ export default async function Home() {
               ["Customise", "Where nothing existing fits, we develop custom-made tiles."],
               ["Supply & install", "Delivery and professional installation, coordinated by our team."],
             ].map(([t, d], i) => (
-              <Reveal as="li" key={t} delay={i * 0.05} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-char/15 py-6 md:grid-cols-[4rem_14rem_1fr]">
+              <Reveal as="li" key={t} delay={i * 0.05} className="relative grid grid-cols-[3rem_1fr] gap-4 py-6 md:grid-cols-[4rem_14rem_1fr]">
+                <span data-line aria-hidden className="absolute inset-x-0 top-0 h-px origin-left bg-char/15" />
                 <span className="label pt-2 text-ash">{String(i + 1).padStart(2, "0")}</span>
                 <span className="display text-3xl">{t}</span>
                 <span className="col-start-2 text-graphite md:col-start-3 md:pt-1">{d}</span>
@@ -216,6 +194,7 @@ export default async function Home() {
       </section>
 
       <CtaBand />
+      <PageFx />
     </>
   );
 }
